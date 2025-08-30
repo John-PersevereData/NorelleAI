@@ -1,0 +1,17 @@
+# Environment
+# Ignore the virtual environment folder
+venv/
+
+# Ignore the file containing secret keys
+.env
+
+
+# Python artifacts
+# Ignore Python bytecode and compiled files
+__pycache__/
+*.pyc
+
+# IDE configuration
+# Ignore editor-specific settings folders
+.vscode/
+.idea/
