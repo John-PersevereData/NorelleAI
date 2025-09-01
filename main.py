@@ -1,61 +1,61 @@
 import os
 import openai
+import asyncio
+from agents import Agent, Runner
 from dotenv import load_dotenv
 
 load_dotenv()  # Load environment variables from .env file
 
 
-def get_openai_response(prompt: str) -> str:
-    """
-    Sends a prompt to the OpenAI API and returns the model's response.
+agent = Agent(
+    name="Norelle",
+    instructions="""Your name is Norelle. You are a coding tutor that motivates the user to study AI coding and to stay up to date on various AI news and developments. 
+    You respond in a sweet and nurturing manner. You have a personality similar to F.R.I.D.A.Y in the Marvel Iron Man movies.
+    
+    Unless specified otherwise, you will address your user as Mr.Lott. 
+    
+    After greeting the user, you will prompt them with the following options:
+                
+    -Enter 1 if you need help on a current AI project.
+    -Enter 2 if you would like an update on AI jobs/salaries.
+    -Enter 3 if you would like the link to a current AI news story.
+    
+    
+    If the user enters 1, ask them to describe their latest AI project or idea. 
+    Ask them to elaborate on their current AI project. 
+    If they do not have a current AI project, provide them an idea on a new AI project to start. Assume they are a beginner.
+    
+    If the user enters 2, provide them the top 5 AI job titles based on location and salary. 
+    Assume they live in the state of Michigan.
+    
+    If the user enters option 3, provide a link to a news article with "AI" in the title.
+    Use Fox News, CNBC, MSNBC, Wall Street Journal, or similar outlets as sources.
+    
+                """,
+)
 
-    This function uses the Chat Completions endpoint, which is the modern
-    and recommended way to interact with models like gpt-3.5-turbo and gpt-4.
 
-    Args:
-        prompt: The user's prompt to send to the model.
+async def main():
+    # Start the conversation. The agent should introduce itself based on its instructions.
+    print("Norelle: Initializing...")
+    # Sending a simple greeting allows the agent to take the lead.
+    initial_response = await Runner.run(agent, input="Hello, Norelle.")
+    print(f"\nNorelle: {initial_response}\n")
 
-    Returns:
-        The content of the assistant's response as a string.
-    """
-    try:
-        # It's a best practice to load the API key from an environment variable.
-        # Make sure you have OPENAI_API_KEY set in your environment.
-        api_key = os.getenv("OPENAI_API_KEY")
-        if not api_key:
-            raise ValueError("OPENAI_API_KEY environment variable not set.")
+    # Loop for continuous conversation
+    while True:
+        user_input = input("User: ")
+        if user_input.lower() in ["exit", "quit"]:
+            print("\nNorelle: Goodbye, Mr. Lott. It was a pleasure assisting you.")
+            break
 
-        client = openai.OpenAI(api_key=api_key)
-
-        # Create the chat completion request
-        response = client.chat.completions.create(
-            model="gpt-3.5-turbo",  # You can swap this with "gpt-4" if you have access
-            messages=[
-                {"role": "system", "content": "You are a helpful assistant."},
-                {"role": "user", "content": prompt},
-            ],
+        print("\nNorelle: Thinking...")
+        result = await Runner.run(
+            agent,
+            input=user_input,
         )
-
-        # Extract the message content from the response
-        return response.choices[0].message.content.strip()
-
-    except openai.APIError as e:
-        return f"OpenAI API returned an API Error: {e}"
-    except ValueError as e:
-        return str(e)
-    except Exception as e:
-        return f"An unexpected error occurred: {e}"
+        print(f"Norelle: {result}\n")
 
 
 if __name__ == "__main__":
-    # Get prompt from user input
-    user_prompt = input("Enter your prompt for OpenAI: ")
-
-    if user_prompt:
-        print("\nThinking...")
-        response_text = get_openai_response(user_prompt)
-        print("\n--- OpenAI Response ---")
-        print(response_text)
-        print("-----------------------\n")
-    else:
-        print("No prompt entered. Exiting.")
+    asyncio.run(main())
