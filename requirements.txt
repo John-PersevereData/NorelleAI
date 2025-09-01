@@ -1,8 +1,8 @@
 openai
 openai-agents
-asyncio
-pandas
 python-dotenv
 langchain
 langchain-openai
 pydantic
+streamlit
+watchdog
